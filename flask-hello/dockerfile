@@ -6,7 +6,6 @@ ARG PYTHON_VERSION=3.13
 
 # ---- Build stage: -dev image has a shell, pip, and uv ----
 FROM cgr.dev/${CG_ORG}/python:${PYTHON_VERSION}-dev AS builder
-
 USER root
 WORKDIR /app
 
