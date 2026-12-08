@@ -15,7 +15,7 @@ dependencies = [
 flask-hello = "flask_hello:main"
 
 [tool.uv]
-index-strategy = "unsafe-best-match"
+index-strategy = "unsafe-first-match"
 package = true
 
 [[tool.uv.index]]
@@ -27,3 +27,4 @@ authenticate = "always"
 name = "cgr-p"
 url = "https://libraries.cgr.dev/python/simple/"
 authenticate = "always"
+default = true
