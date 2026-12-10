@@ -18,10 +18,10 @@ index-strategy = "unsafe-first-match"
 [[tool.uv.index]]
 name = "cgr-pr"
 url = "https://libraries.cgr.dev/python-remediated/simple/"
-authenticate = "always"
+authenticate = "auto"
 
 [[tool.uv.index]]
 name = "cgr-p"
 url = "https://libraries.cgr.dev/python/simple/"
-authenticate = "always"
+authenticate = "auto"
 default = true
