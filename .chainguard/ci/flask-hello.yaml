@@ -6,6 +6,7 @@ checks:
     workdir: flask-hello
     vars:
       ORG: billgrant
+      COVERAGE_MODE: report
     when:
       changed:
         - "flask-hello/**"
@@ -40,8 +41,30 @@ checks:
         *"Hello, World!"*) echo "smoke test passed" ;;
         *) echo "smoke test failed" >&2; exit 1 ;;
       esac
+
+      # verify always exits 0, so read its output instead of its exit status
+      chainctl libraries verify --detailed -o json ./venv-out > coverage.json 2> coverage.err || true
+      cat coverage.err >&2
+
+      total=$(jq '[.nestedResults[]?] | length' coverage.json)
+      verified=$(jq '[.nestedResults[]? | select(.verificationCoverage == 100)] | length' coverage.json)
+
+      echo "Packages built by Chainguard: $verified of $total"
+      jq -r '.nestedResults[]? | "\(.verificationCoverage)%\t\(.coordinates)\t\(.verificationMethod)"' coverage.json
+
+      if [ "$total" -eq 0 ]; then
+        echo "coverage check found no packages; see errors above" >&2
+        exit 1
+      fi
+      if [ "$COVERAGE_MODE" = "enforce" ] && [ "$verified" -lt "$total" ]; then
+        echo "not every package was built by Chainguard:" >&2
+        jq -r '.nestedResults[] | select(.verificationCoverage < 100) | "  \(.coordinates): \(.details)"' coverage.json >&2
+        exit 1
+      fi
+
     network:
       egress:
         - cgr.dev
         - 9236a389bd48b984df91adc1bc924620.r2.cloudflarestorage.com
         - libraries.cgr.dev
+        - tuf-repo-cdn.sigstore.dev
