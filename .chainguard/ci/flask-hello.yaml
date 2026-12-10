@@ -28,7 +28,10 @@ checks:
 
       body=""
       for i in $(seq 1 30); do
-        body=$(wget -qO- http://127.0.0.1:5001/ 2>/dev/null) && break
+        body=$(docker run --rm --network container:flask-hello \
+          "cgr.dev/$ORG/python:${PYTHON_VERSION:-3.13}" -c \
+          "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:5001/', timeout=2).read().decode())" \
+          2>/dev/null) && break
         sleep 1
       done
 
