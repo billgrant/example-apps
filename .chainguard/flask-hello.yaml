@@ -1,0 +1,44 @@
+version: 1
+checks:
+  build:
+    environment: docker
+    identity: cgr-pull
+    workdir: flask-hello
+    vars:
+      ORG: billgrant
+    when:
+      changed:
+        - "flask-hello/**"
+        - ".chainguard/ci/flask-hello.yaml"
+        - ".chainguard/ci/env/docker.yaml"
+        - ".chainguard/ci/services/docker/**"
+    script: |
+      set -eu
+
+      # Stand-in only: Checks adds the real credential to requests to libraries.cgr.dev
+      printf 'machine libraries.cgr.dev login placeholder password placeholder\n' > /tmp/netrc
+
+      docker build \
+        --build-arg CG_ORG="$ORG" \
+        --secret id=netrc,src=/tmp/netrc \
+        -t flask-hello:ci .
+
+      docker run -d --name flask-hello -p 5001:5001 flask-hello:ci
+      trap 'docker logs flask-hello || true; docker rm -f flask-hello >/dev/null 2>&1 || true' EXIT
+
+      body=""
+      for i in $(seq 1 30); do
+        body=$(wget -qO- http://127.0.0.1:5001/ 2>/dev/null) && break
+        sleep 1
+      done
+
+      echo "response: $body"
+      case "$body" in
+        *"Hello, World!"*) echo "smoke test passed" ;;
+        *) echo "smoke test failed" >&2; exit 1 ;;
+      esac
+    network:
+      egress:
+        - cgr.dev
+        - 9236a389bd48b984df91adc1bc924620.r2.cloudflarestorage.com
+        - libraries.cgr.dev
