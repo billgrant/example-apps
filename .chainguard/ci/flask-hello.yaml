@@ -15,8 +15,8 @@ checks:
     script: |
       set -eu
 
-      # Stand-in only: Checks adds the real credential to requests to libraries.cgr.dev
-      printf 'machine libraries.cgr.dev login placeholder password placeholder\n' > /tmp/netrc
+      # Empty on purpose: the Checks proxy only injects into requests that carry no credential
+      : > /tmp/netrc
 
       docker build \
         --build-arg CG_ORG="$ORG" \
