@@ -19,11 +19,11 @@ identities:
       cgr.dev:
         identity: b88ac212ead8f8509b0f25d423b2464ca7b3e44f/f5ceec89421bc791
         exchange_audience: example-apps
-        scopes: b88ac212ead8f8509b0f25d423b2464ca7b3e44f
+        scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
       libraries.cgr.dev:
         identity: b88ac212ead8f8509b0f25d423b2464ca7b3e44f/f5ceec89421bc791
         exchange_audience: example-apps
-        scopes: b88ac212ead8f8509b0f25d423b2464ca7b3e44f
+        scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
     allow:
       - run: presubmit
         target_ref: refs/heads/main
