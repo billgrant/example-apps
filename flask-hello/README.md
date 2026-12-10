@@ -2,6 +2,12 @@
 
 A minimal Flask app whose dependencies come from Chainguard Libraries (`libraries.cgr.dev`), built into a multistage image on Chainguard Containers.
 
+- **Builder stage:** `cgr.dev/<org>/python:3.13-dev` (includes `uv`) installs dependencies into `/app/.venv`.
+- **Runtime stage:** `cgr.dev/<org>/python:3.13` (distroless, runs as `nonroot`) gets only the venv and `main.py`.
+- **Indexes:** the remediated index (`python-remediated`) first, then the main Python index (`python`), using `unsafe-first-match`.
+
+## Build and run locally
+
 0. Change into the project directory
 
 ```
@@ -31,6 +37,8 @@ docker build \
   -t flask-hello .
 ```
 
+The netrc is mounted only for the `uv sync` step and is never written to an image layer.
+
 4. Run the container
 
 ```
@@ -54,3 +62,24 @@ Hello, World! (deps from libraries.cgr.dev)
 ```
 rm -f /tmp/creds.json /tmp/netrc
 ```
+
+## How CI builds it
+
+The check is defined in [`.chainguard/ci/flask-hello.yaml`](../.chainguard/ci/flask-hello.yaml) and runs on pull requests that change this folder or the shared Checks config. It:
+
+1. Writes an **empty** netrc and passes it as the build secret.
+2. Builds the image with `CG_ORG` set from the check's `ORG` variable.
+3. Starts the container and requests `/` from a second container that shares its network.
+4. Passes if the response contains `Hello, World!`.
+
+Why the empty netrc and `authenticate = "auto"`:
+
+- In Checks, the proxy adds the real credential only to requests that carry no credential. A placeholder login would be forwarded as-is and rejected with a 401.
+- With `authenticate = "always"`, `uv` refuses to send a request when it finds no credentials ("Missing credentials"), so the request never reaches the proxy.
+- With `authenticate = "auto"`, `uv` uses netrc credentials when they exist (local builds) and sends none otherwise (CI), so both cases work.
+
+## Notes
+
+- The Dockerfile has no `# syntax=` line because the check cannot reach Docker Hub. The built-in frontend supports the secret and cache mounts used here.
+- `# check=skip=InvalidDefaultArgInFrom` silences a build warning caused by `CG_ORG` having no default. The missing default is intentional so a build without `--build-arg CG_ORG=...` fails instead of pulling from the wrong org.
+- `app.run()` uses Flask's development server. For anything beyond a demo, add a WSGI server such as gunicorn.
