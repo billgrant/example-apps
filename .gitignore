@@ -226,3 +226,5 @@ __marimo__/
 
 .DS_Store
 
+# For Checks.
+!.chainguard/env
