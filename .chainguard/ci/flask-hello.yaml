@@ -65,6 +65,7 @@ checks:
     network:
       egress:
         - cgr.dev
+        - console-api.enforce.dev
         - 9236a389bd48b984df91adc1bc924620.r2.cloudflarestorage.com
         - libraries.cgr.dev
         - tuf-repo-cdn.sigstore.dev
