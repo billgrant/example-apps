@@ -59,5 +59,7 @@ The `trust` section limits the identity to pull requests opened by the repo owne
 - [x] Coverage check: run `chainctl libraries verify` on the app's venv and report how many packages Chainguard built (7 of 8: `bg-sysinfo` is a private upload, not built by Chainguard)
 - [ ] Move dependency resolution to Chainguard Repository
 - [x] Publish `bg-sysinfo` as a private upload and consume it from flask-hello
-- [ ] Publish private uploads from CI
+- [ ] Publish private uploads from CI: a separate identity with publish rights, allowed only on `main`, that runs `uv publish` for `bg-sysinfo` from a check
+- [ ] Upstream comparison: build flask-hello on an upstream Python base image and show its `bg-sysinfo` report next to the Chainguard one (OS, user, shell, package managers, package versions)
+- [ ] Upload the flask-hello image to Chainguard Repository private image uploads (`cgruser.dev`). Checks does not support `cgruser.dev` as an identity destination yet, so start with a push from a laptop
 - [ ] Add more example apps
