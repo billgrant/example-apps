@@ -11,13 +11,13 @@ print(render(collect(["flask", "werkzeug"])))
 Example output on a Chainguard Python image:
 
 ```
-os:        Wolfi
-runtime:   python 3.13.x
+os:        Chainguard
+runtime:   python 3.13.18
 user:      nonroot (uid 65532)
 shell:     none
 packages:  none
 flask:     3.1.3
-werkzeug:  3.1.x
+werkzeug:  3.1.9
 ```
 
 | Field | Source |
