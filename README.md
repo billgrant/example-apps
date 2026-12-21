@@ -49,12 +49,15 @@ The `trust` section limits the identity to pull requests opened by the repo owne
 - **No Docker Hub.** Egress only allows Chainguard hosts. `# syntax=docker/dockerfile:1` pulls a frontend from Docker Hub, so the Dockerfiles leave it out and use the built-in frontend.
 - **Test from inside a container.** Requests from the check's shell to `127.0.0.1` on a published port did not reach the app. The smoke test runs a second container with `--network container:<app>` instead.
 - **Validate locally.** `chainctl checks validate .` and `chainctl checks explain` catch config errors without using a run.
+- **chainctl needs its own destination.** The Checks proxy only adds credentials to outgoing requests, but `chainctl` refuses to start without a session. Adding `console-api.enforce.dev` to the identity (and to egress) gives `chainctl` a session inside the check. `cgruser.dev` is not a supported destination yet.
+- **Private uploads resolve like any other package.** A privately uploaded Python package is served on the `python-remediated` index as well as `python`, so no index changes were needed. `chainctl libraries verify` reports it as 0% built by Chainguard, which is expected.
+- **Report coverage, don't gate on it.** `chainctl libraries verify --help` says the count is informational and not meant to gate builds, so the check keeps `COVERAGE_MODE: report`.
 
 ## Roadmap
 
 - [x] Build and smoke-test flask-hello in Chainguard Checks
-- [ ] Coverage check: run `chainctl libraries verify` on the app's venv and report how many packages Chainguard built (expected: 7 of 7)
+- [x] Coverage check: run `chainctl libraries verify` on the app's venv and report how many packages Chainguard built (7 of 8: `bg-sysinfo` is a private upload, not built by Chainguard)
 - [ ] Move dependency resolution to Chainguard Repository
-- [ ] Publish `bg-sysinfo` as a private upload and consume it from flask-hello
+- [x] Publish `bg-sysinfo` as a private upload and consume it from flask-hello
 - [ ] Publish private uploads from CI
 - [ ] Add more example apps
