@@ -10,7 +10,7 @@ trust:
   github_token: 1.trusted
 identities:
   cgr-pull:
-    description: Pull base images and Python libraries for example-apps builds.
+    description: Pull base images and Python libraries, and call the Chainguard API (libraries verify), for example-apps builds.
     ring: 1.trusted
     checks:
       - "*.checks.build"
@@ -21,6 +21,10 @@ identities:
         exchange_audience: example-apps
         scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
       libraries.cgr.dev:
+        identity: b88ac212ead8f8509b0f25d423b2464ca7b3e44f/f5ceec89421bc791
+        exchange_audience: example-apps
+        scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
+      console-api.enforce.dev:
         identity: b88ac212ead8f8509b0f25d423b2464ca7b3e44f/f5ceec89421bc791
         exchange_audience: example-apps
         scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
