@@ -4,7 +4,11 @@ Small example apps built on Chainguard Containers and Chainguard Libraries, with
 
 | App | Language | What it shows |
 |---|---|---|
-| [flask-hello](flask-hello/) | Python | Multistage build on `cgr.dev` images, dependencies from `libraries.cgr.dev` via `uv` |
+| [flask-hello](flask-hello/) | Python | Multistage build on `cgr.dev` images, dependencies from `libraries.cgr.dev` via `uv`, including a privately uploaded library |
+
+| Library | Language | What it does |
+|---|---|---|
+| [bg-sysinfo](libs/bg-sysinfo/) | Python | Reports OS, user, shell, package managers, and package versions inside a container. Published as a private upload to Chainguard Repository (beta) |
 
 ## CI with Chainguard Checks
 
@@ -51,4 +55,6 @@ The `trust` section limits the identity to pull requests opened by the repo owne
 - [x] Build and smoke-test flask-hello in Chainguard Checks
 - [ ] Coverage check: run `chainctl libraries verify` on the app's venv and report how many packages Chainguard built (expected: 7 of 7)
 - [ ] Move dependency resolution to Chainguard Repository
+- [ ] Publish `bg-sysinfo` as a private upload and consume it from flask-hello
+- [ ] Publish private uploads from CI
 - [ ] Add more example apps

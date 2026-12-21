@@ -1,11 +1,16 @@
-from flask import Flask
+from bg_sysinfo import collect, render
+from flask import Flask, Response
 
 app = Flask(__name__)
+
+# Distributions whose installed versions appear in the report
+REPORTED_PACKAGES = ["flask", "werkzeug", "bg-sysinfo"]
 
 
 @app.route("/")
 def hello():
-    return "Hello, World! (deps from libraries.cgr.dev)"
+    body = "Hello, World!\n\n" + render(collect(REPORTED_PACKAGES)) + "\n"
+    return Response(body, mimetype="text/plain")
 
 
 if __name__ == "__main__":

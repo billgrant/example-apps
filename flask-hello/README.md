@@ -1,6 +1,6 @@
 # flask-hello
 
-A minimal Flask app whose dependencies come from Chainguard Libraries (`libraries.cgr.dev`), built into a multistage image on Chainguard Containers.
+A minimal Flask app whose dependencies come from Chainguard Libraries (`libraries.cgr.dev`), built into a multistage image on Chainguard Containers. The `/` route reports what is inside the running container, using [bg-sysinfo](../libs/bg-sysinfo/), a library published to the org's private Python index.
 
 - **Builder stage:** `cgr.dev/<org>/python:3.13-dev` (includes `uv`) installs dependencies into `/app/.venv`.
 - **Runtime stage:** `cgr.dev/<org>/python:3.13` (distroless, runs as `nonroot`) gets only the venv and `main.py`.
@@ -54,7 +54,16 @@ curl http://localhost:5001
 Expected output:
 
 ```
-Hello, World! (deps from libraries.cgr.dev)
+Hello, World!
+
+os:          Wolfi
+runtime:     python 3.13.x
+user:        nonroot (uid 65532)
+shell:       none
+packages:    none
+flask:       3.1.x
+werkzeug:    3.1.x
+bg-sysinfo:  0.1.0
 ```
 
 6. Clean up the credentials
