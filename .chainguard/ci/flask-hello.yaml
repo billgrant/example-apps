@@ -42,12 +42,21 @@ checks:
         *) echo "smoke test failed" >&2; exit 1 ;;
       esac
 
+      # Copy the venv out of the built image so verify sees exactly what ships
+      rm -rf ./venv-out
+      cid=$(docker create flask-hello:ci)
+      docker cp "$cid:/app/.venv" ./venv-out
+      docker rm "$cid" >/dev/null
+
       # verify always exits 0, so read its output instead of its exit status
       chainctl libraries verify --detailed -o json ./venv-out > coverage.json 2> coverage.err || true
       cat coverage.err >&2
 
-      total=$(jq '[.nestedResults[]?] | length' coverage.json)
-      verified=$(jq '[.nestedResults[]? | select(.verificationCoverage == 100)] | length' coverage.json)
+      # Empty or invalid JSON (e.g. verify could not authenticate) counts as 0 packages
+      total=$(jq '[.nestedResults[]?] | length' coverage.json 2>/dev/null || true)
+      verified=$(jq '[.nestedResults[]? | select(.verificationCoverage == 100)] | length' coverage.json 2>/dev/null || true)
+      total=${total:-0}
+      verified=${verified:-0}
 
       echo "Packages built by Chainguard: $verified of $total"
       jq -r '.nestedResults[]? | "\(.verificationCoverage)%\t\(.coordinates)\t\(.verificationMethod)"' coverage.json
