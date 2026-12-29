@@ -63,7 +63,7 @@ shell:       none
 packages:    none
 flask:       3.1.3
 werkzeug:    3.1.9
-bg-sysinfo:  0.1.0
+bg-sysinfo:  0.1.1
 ```
 
 6. Clean up the credentials
