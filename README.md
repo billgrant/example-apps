@@ -17,6 +17,7 @@ Checks run in a microVM per pull request. Configuration uses the directory layou
 ```
 .chainguard/ci/
 ├── flask-hello.yaml          # one check file per app
+├── bg-sysinfo.yaml           # builds the library on PRs, publishes it from main
 ├── identities.yaml           # workload identity + trust (read from main, not from the PR)
 ├── env/
 │   └── docker.yaml           # shared environment: Docker service + docker-cli-buildx
@@ -32,6 +33,8 @@ There are no stored tokens or secrets. The `cgr-pull` identity in `identities.ya
 The proxy only adds a credential to requests that carry none (or an empty `:` Basic pair). That is why the app builds use an empty netrc in CI and `authenticate = "auto"` in `pyproject.toml`. See [flask-hello/README.md](flask-hello/README.md#how-ci-builds-it).
 
 The `trust` section limits the identity to pull requests opened by the repo owner, so PRs from forks do not get pull access.
+
+Publishing uses a second identity, `libs-publish`, that can only push Python libraries. `ring: 2` and a `postsubmit` rule limit it to runs on `main`, and the assumable identity also requires the token's `ref` claim to be `refs/heads/main`.
 
 ### Adding a new app
 
@@ -52,6 +55,8 @@ The `trust` section limits the identity to pull requests opened by the repo owne
 - **chainctl needs its own destination.** The Checks proxy only adds credentials to outgoing requests, but `chainctl` refuses to start without a session. Adding `console-api.enforce.dev` to the identity (and to egress) gives `chainctl` a session inside the check. `cgruser.dev` is not a supported destination yet.
 - **Private uploads resolve like any other package.** A privately uploaded Python package is served on the `python-remediated` index as well as `python`, so no index changes were needed. `chainctl libraries verify` reports it as 0% built by Chainguard, which is expected.
 - **Report coverage, don't gate on it.** `chainctl libraries verify --help` says the count is informational and not meant to gate builds, so the check keeps `COVERAGE_MODE: report`.
+- **Publish with an empty username and password.** `uv publish` refuses to upload with no credentials. `--username "" --password ""` sends the empty pair that the Checks proxy replaces with the real credential.
+- **Skip published versions yourself.** A rebuild may not match the published bytes, and then `uv publish --check-url` fails instead of skipping. The `publish` check looks for the version on the index first.
 
 ## Roadmap
 
@@ -59,7 +64,7 @@ The `trust` section limits the identity to pull requests opened by the repo owne
 - [x] Coverage check: run `chainctl libraries verify` on the app's venv and report how many packages Chainguard built (7 of 8: `bg-sysinfo` is a private upload, not built by Chainguard)
 - [ ] Move dependency resolution to Chainguard Repository
 - [x] Publish `bg-sysinfo` as a private upload and consume it from flask-hello
-- [ ] Publish private uploads from CI: a separate identity with publish rights, allowed only on `main`, that runs `uv publish` for `bg-sysinfo` from a check
+- [x] Publish private uploads from CI: the `publish` check uploads `bg-sysinfo` after a merge to `main`, using a separate push-only identity
 - [ ] Upstream comparison: build flask-hello on an upstream Python base image and show its `bg-sysinfo` report next to the Chainguard one (OS, user, shell, package managers, package versions)
 - [ ] Upload the flask-hello image to Chainguard Repository private image uploads (`cgruser.dev`). Checks does not support `cgruser.dev` as an identity destination yet, so start with a push from a laptop
 - [ ] Add more example apps
