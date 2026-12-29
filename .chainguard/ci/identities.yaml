@@ -31,3 +31,17 @@ identities:
     allow:
       - run: presubmit
         target_ref: refs/heads/main
+  libs-publish:
+    description: Publish libs/ packages to the org's private Python index. Only runs on main get it, never a pull request.
+    ring: 2
+    checks:
+      - "bg-sysinfo.checks.publish"
+    audiences: [example-apps-publish]
+    chainguard:
+      libraries.cgr.dev:
+        identity: b88ac212ead8f8509b0f25d423b2464ca7b3e44f/4133dcfbd22ea94e
+        exchange_audience: example-apps-publish
+        scopes: [b88ac212ead8f8509b0f25d423b2464ca7b3e44f]
+    allow:
+      - run: postsubmit
+        ref: refs/heads/main
