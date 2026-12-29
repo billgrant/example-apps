@@ -1,0 +1,72 @@
+version: 1
+environment:
+  packages: [uv, python-3.13, curl, busybox]
+checks:
+  # Pull requests: build the package, then install and run the wheel
+  build:
+    identity: cgr-pull
+    workdir: libs/bg-sysinfo
+    when:
+      changed:
+        - "libs/bg-sysinfo/**"
+        - ".chainguard/ci/bg-sysinfo.yaml"
+    script: |
+      set -eu
+      export UV_PYTHON_DOWNLOADS=never
+
+      version=$(uv version --short)
+      uv build --out-dir /tmp/dist
+
+      uv venv /tmp/venv
+      uv pip install --python /tmp/venv/bin/python --no-index /tmp/dist/*.whl
+      report=$(/tmp/venv/bin/python -c \
+        'from bg_sysinfo import collect, render; print(render(collect(["bg-sysinfo"])))')
+      echo "$report"
+      echo "$report" | grep -Eq "^bg-sysinfo: +$version\$"
+
+      # Published versions are permanent, so changed code needs a new version to ship
+      curl -fsS --retry 3 https://libraries.cgr.dev/python/simple/bg-sysinfo/ > /tmp/index.html
+      if grep -qF "bg_sysinfo-$version.tar.gz" /tmp/index.html; then
+        echo "NOTE: $version is already published. Merging this will not publish anything; bump the version to release."
+      else
+        echo "$version is new. Merging this publishes it."
+      fi
+    network:
+      egress:
+        - libraries.cgr.dev
+        - 9236a389bd48b984df91adc1bc924620.r2.cloudflarestorage.com
+
+  # After a merge to main: upload the version in pyproject.toml unless it is already published.
+  # The sdist uploads last, so its presence means the whole release is up
+  publish:
+    identity: libs-publish
+    trigger: postsubmit
+    workdir: libs/bg-sysinfo
+    vars:
+      PUBLISH_URL: https://libraries.cgr.dev/python/legacy/
+    when:
+      changed:
+        - "libs/bg-sysinfo/**"
+        - ".chainguard/ci/bg-sysinfo.yaml"
+    script: |
+      set -eu
+      export UV_PYTHON_DOWNLOADS=never
+
+      version=$(uv version --short)
+      curl -fsS --retry 3 https://libraries.cgr.dev/python/simple/bg-sysinfo/ > /tmp/index.html
+      if grep -qF "bg_sysinfo-$version.tar.gz" /tmp/index.html; then
+        echo "bg-sysinfo $version is already published; nothing to do"
+        exit 0
+      fi
+
+      uv build --out-dir /tmp/dist
+
+      # Empty on purpose: uv refuses to upload with no credentials, and the Checks proxy
+      # replaces an empty username and password with the real credential
+      uv publish --publish-url "$PUBLISH_URL" --trusted-publishing never \
+        --username "" --password "" /tmp/dist/*
+      echo "published bg-sysinfo $version"
+    network:
+      egress:
+        - libraries.cgr.dev
+        - 9236a389bd48b984df91adc1bc924620.r2.cloudflarestorage.com
